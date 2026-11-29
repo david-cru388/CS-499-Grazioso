@@ -2,7 +2,7 @@
 -- Date: 2026-11-23
 -- Version: 1
 -- Purpose: Defines the SQLite schema for rescue animals and enum lookups.
--- Design notes: Separate subtype tables store dog/monkey-specific fields; lookup tables constrain enum values.
+-- Design notes: Separate subtype tables store dog/monkey-specific fields
 
 CREATE TABLE IF NOT EXISTS training_status (
     id          INTEGER PRIMARY KEY,
