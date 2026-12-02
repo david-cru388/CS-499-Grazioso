@@ -11,6 +11,9 @@
  * Design notes:
  *   Implements AnimalRepository so the service can use SQLite without
  *   depending on JDBC or changing its behavior.
+ *   Each operation opens a separate connection, avoiding shared connection
+ *   state at the cost of a little overhead per call. The schema is created
+ *   on startup so a brand-new database needs no setup step.
  */
 
 package io.github.davidcru388.grazioso.repository;
@@ -42,6 +45,8 @@ import io.github.davidcru388.grazioso.model.RescueAnimal;
 import io.github.davidcru388.grazioso.model.TrainingStatus;
 
 public class SqliteAnimalRepository implements AnimalRepository {
+    // LEFT JOINs load one animal and its optional subtype in a single query:
+    // a dog has no monkey row and vice versa, but the animal row must remain.
     private static final String BASE_SELECT = """
             SELECT a.id, a.animal_type, a.name, a.gender, a.age_years, a.weight_lb,
                    a.acquisition_date, a.acquisition_country, ts.status_name,
@@ -58,6 +63,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
     public SqliteAnimalRepository(String jdbcUrl) {
         this.jdbcUrl = jdbcUrl;
+        // Initializing before the app starts means the database is ready for use,
+        // and a broken database fails where App can show a plain startup message.
         initializeSchema();
     }
 
@@ -86,6 +93,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
             try (BufferedReader reader =
                     new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
                 schema = reader.lines()
+                        // The split on ";" would break if a semicolon appeared inside
+                        // a comment, so comments must be removed before splitting.
                         .filter(line -> !line.stripLeading().startsWith("--"))
                         .collect(Collectors.joining("\n"));
             }
@@ -93,8 +102,6 @@ public class SqliteAnimalRepository implements AnimalRepository {
             throw new RepositoryException("Could not read the database schema.", e);
         }
 
-        // Remove full-line comments before splitting; schema SQL must not contain
-        // semicolons inside string values.
         try (Connection connection = connect(); Statement statement = connection.createStatement()) {
             for (String sql : schema.split(";")) {
                 if (!sql.isBlank()) {
@@ -123,10 +130,16 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
         try (Connection connection = connect()) {
             try {
+                // The animal and its subtype must succeed or fail together; otherwise
+                // a crash could leave an animal without its Dog or Monkey row.
                 connection.setAutoCommit(false);
                 long newId;
+                // The database owns ID assignment so IDs remain unique across
+                // restarts, and the generated key links the subtype row to the animal.
                 try (PreparedStatement statement = connection.prepareStatement(
                         insertAnimal, Statement.RETURN_GENERATED_KEYS)) {
+                    // Parameters are bound with ? rather than concatenated into SQL,
+                    // preventing SQL injection and keeping user text out of the query.
                     statement.setString(1, animal.getType().name());
                     statement.setString(2, animal.getName());
                     statement.setString(3, animal.getGender().name());
@@ -134,6 +147,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
                     statement.setDouble(5, animal.getWeightLb());
                     statement.setString(6, animal.getAcquisitionDate().toString());
                     statement.setString(7, animal.getAcquisitionCountry());
+                    // Look up the status by name, not enum ordinal, so reordering the
+                    // enum later cannot silently change the meaning of saved data.
                     statement.setString(8, animal.getTrainingStatus().name());
                     statement.setInt(9, animal.isReserved() ? 1 : 0);
                     statement.setString(10, animal.getInServiceCountry());
@@ -168,6 +183,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
                         statement.executeUpdate();
                     }
                 } else {
+                    // A newly supported subtype must be added deliberately to persistence;
+                    // failing loudly prevents a future subtype from saving half a record.
                     throw new SQLException("Unsupported rescue animal subtype.");
                 }
 
@@ -223,18 +240,23 @@ public class SqliteAnimalRepository implements AnimalRepository {
     @Override
     public List<RescueAnimal> findByName(String name) {
         if (name == null) {
+            // Match the HashMap repository's contract for a missing name.
             return List.of();
         }
 
         String sql = BASE_SELECT + " WHERE lower(a.name) = ?";
         try (Connection connection = connect();
                 PreparedStatement statement = connection.prepareStatement(sql)) {
+            // Locale.ROOT makes casing consistent across machines and matches the
+            // lower(name) index used by the database query.
             statement.setString(1, name.strip().toLowerCase(Locale.ROOT));
             try (ResultSet results = statement.executeQuery()) {
                 List<RescueAnimal> animals = new ArrayList<>();
                 while (results.next()) {
                     animals.add(mapRow(results));
                 }
+                // Read-only results prevent callers from mutating the repository through
+                // the list, consistent with the other repository implementations.
                 return List.copyOf(animals);
             }
         } catch (SQLException e) {
@@ -244,6 +266,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
     @Override
     public List<RescueAnimal> findAll() {
+        // ID order is predictable and matches the in-memory repositories; shared
+        // tests and caller-facing behavior therefore do not depend on row ordering.
         String sql = BASE_SELECT + " ORDER BY a.id";
         try (Connection connection = connect();
                 PreparedStatement statement = connection.prepareStatement(sql);
@@ -252,6 +276,7 @@ public class SqliteAnimalRepository implements AnimalRepository {
             while (results.next()) {
                 animals.add(mapRow(results));
             }
+            // A read-only list prevents callers from changing the repository's result state.
             return List.copyOf(animals);
         } catch (SQLException e) {
             throw new RepositoryException("Could not load animals.", e);

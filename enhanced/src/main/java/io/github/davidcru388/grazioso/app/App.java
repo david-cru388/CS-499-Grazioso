@@ -12,7 +12,7 @@
  *   Creates the repository and service before passing the service to the
  *   console menu. Switching repository implementations is one line because
  *   the service depends on the AnimalRepository interface.
- * 
+ *   The app uses SQLite and seeds sample animals only when the database is empty.
  */
 
 package io.github.davidcru388.grazioso.app;
@@ -35,11 +35,15 @@ public class App {
                 try {
                         RescueAnimalService service =
                                         new RescueAnimalService(new SqliteAnimalRepository(databaseUrl()));
+                        // Seeding only an empty database prevents sample animals from
+                        // being duplicated every time the application starts.
                         if (service.findAll().isEmpty()) {
                                 seedSampleData(service);
                         }
                         new ConsoleMenu(service, new Scanner(System.in), System.out).run();
                 } catch (RepositoryException e) {
+                        // Do not expose file paths, SQL, or a stack trace to the user;
+                        // this plain message is safer and avoids implementation leakage.
                         System.out.println("Could not open the database.");
                         return;
                 }
@@ -47,6 +51,8 @@ public class App {
 
         // Configuration keeps database paths out of source and real data out of the repository.
         private static String databaseUrl() {
+                // Explicit command-line configuration wins, then an environment
+                // override, and finally a local default so the app needs no setup.
                 String path = System.getProperty("grazioso.db");
                 if (path == null) {
                         path = System.getenv("GRAZIOSO_DB");
@@ -58,6 +64,8 @@ public class App {
         }
 
         private static void seedSampleData(RescueAnimalService service) {
+                // These are the original IT-145 sample animals, retained so the
+                // enhanced application starts with familiar demonstration data.
                 service.intake(new Dog(
                                 "Spot",
                                 Gender.MALE,

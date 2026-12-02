@@ -10,7 +10,7 @@
  *
  * Design notes:
  *   The service depends on this interface rather than a specific storage
- *   implementation, allowing the plannd HashMap and SQLite repositories to
+ *   implementation, allowing the planned HashMap and SQLite repositories to
  *   replace the current implementation without changing service code.
  * 
  */

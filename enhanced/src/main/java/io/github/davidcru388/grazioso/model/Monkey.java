@@ -20,7 +20,10 @@ import java.time.LocalDate;
 import io.github.davidcru388.grazioso.validation.InputValidator;
 import io.github.davidcru388.grazioso.validation.ValidationException;
 
+// Making Monkey final prevents a subclass from overriding behavior and bypassing validation.
 public final class Monkey extends RescueAnimal {
+    // Public limits let the menu and tests use the same validated ranges as
+    // constructors, based on realistic measurements chosen for the species in E1.
     public static final double MIN_WEIGHT_LB = 0.1;
     public static final double MAX_WEIGHT_LB = 60;
 
@@ -66,6 +69,8 @@ public final class Monkey extends RescueAnimal {
                 trainingStatus,
                 reserved,
                 inServiceCountry);
+        // Java validates shared fields by running super(...) first, so parent rules
+        // fail before monkey-specific species and measurement checks begin.
         if (species == null) {
             throw new ValidationException("Species is required.");
         }

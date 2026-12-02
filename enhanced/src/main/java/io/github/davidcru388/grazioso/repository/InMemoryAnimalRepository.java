@@ -9,7 +9,7 @@
  *   Stores rescue animals in memory for the current application run.
  *
  * Design notes:
- *   Uses linear scans on purposeto provide an O(n) baseline for the
+ *   Uses linear scans on purpose to provide an O(n) baseline for the
  *   HashMap optimization comparison.
  * 
  */

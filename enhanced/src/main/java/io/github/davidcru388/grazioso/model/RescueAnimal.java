@@ -6,10 +6,14 @@
  * Version:  1.0
  *
  * Purpose:
- *   
+ *   Provides the shared base for every rescue animal, including fields and
+ *   rules that dogs and monkeys have in common.
  *
  * Design notes:
- *   
+ *   This abstract base allows only the real Dog and Monkey subtypes. Its
+ *   constructor validates all shared fields so invalid animals cannot exist,
+ *   even outside the menu (database, seed data, and tests). Shared fields
+ *   are mostly immutable, while the repository assigns the ID rather than the user.
  */
 
 package io.github.davidcru388.grazioso.model;
@@ -20,13 +24,14 @@ import io.github.davidcru388.grazioso.validation.InputValidator;
 import io.github.davidcru388.grazioso.validation.ValidationException;
 
 public abstract class RescueAnimal {
+    // Public constants give the menu and constructors one source for the age limits.
     public static final int MIN_AGE = 0;
     public static final int MAX_AGE = 30;
 
+    // Zero means "not saved yet"; assignId is the only setter and rejects reassignment.
     private long id;
-    // All animal data is fixed at intake with the exception of training status,
-    // reservation,
-    // and in-service country since these change over the animal's life.
+    // All animal data is fixed at intake except training status, reservation,
+    // and in-service country, since these change over the animal's life.
     private final AnimalType type;
     private final String name;
     private final Gender gender;
@@ -44,7 +49,8 @@ public abstract class RescueAnimal {
             Gender gender,
             int ageYears,
             double weightLb,
-            // Used for validation; these bounds are not stored.
+            // Each subclass supplies realistic limits for its species, allowing
+            // the base class to validate weight once for every rescue animal.
             double minWeightLb,
             double maxWeightLb,
             LocalDate acquisitionDate,
@@ -52,6 +58,8 @@ public abstract class RescueAnimal {
             TrainingStatus trainingStatus,
             boolean reserved,
             String inServiceCountry) {
+        // Animals are created from the menu, database, seed data, and tests,
+        // so the constructor validates choices that callers outside the menu may bypass.
         if (type == null) {
             throw new ValidationException("Animal type is required.");
         }
@@ -64,6 +72,8 @@ public abstract class RescueAnimal {
         if (acquisitionDate == null) {
             throw new ValidationException("Acquisition date is required.");
         }
+        // The same reason as the constructor's other checks: menu prompts are not
+        // the only path, so future-date validation cannot live only in the UI.
         if (acquisitionDate.isAfter(LocalDate.now())) {
             throw new ValidationException("Acquisition date cannot be in the future.");
         }
@@ -151,6 +161,7 @@ public abstract class RescueAnimal {
     }
 
     public void setInServiceCountry(String inServiceCountry) {
+        // A setter must validate too, or an animal could become invalid after creation.
         this.inServiceCountry = InputValidator.validateText(inServiceCountry, "In-service country");
     }
 }

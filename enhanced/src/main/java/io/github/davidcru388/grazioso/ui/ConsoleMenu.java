@@ -9,9 +9,9 @@
  *   Provides the console interface for managing rescue animals.
  *
  * Design notes:
- *   Improved menu by Receiving input and output streams through its constructor so the menu can
- *   be tested without depending on System.in and System.out.
- * 
+ *   Receives input and output streams through its constructor so it can be
+ *   tested without depending on System.in and System.out. Each action catches
+ *   its own errors, so one failed operation does not end the program.
  */
 
 package io.github.davidcru388.grazioso.ui;
@@ -57,8 +57,12 @@ public class ConsoleMenu {
                 case 3 -> listAvailableAnimals();
                 case 4 -> reserveAnimal();
                 case 5 -> {
+                    // Returning exits the loop instead of terminating the JVM, which
+                    // preserves testability and leaves normal application cleanup intact.
                     return;
                 }
+                // This is impossible for validated choices, but a later menu item
+                // needs an explicit case and should fail immediately if it is missed.
                 default -> throw new IllegalStateException("Unexpected menu choice: " + choice);
             }
         }
@@ -96,6 +100,8 @@ public class ConsoleMenu {
             service.intake(dog);
             out.println("Dog added with ID " + dog.getId() + ".");
         } catch (ValidationException e) {
+            // Prompted fields were checked individually, but the constructor also
+            // validates cross-field and shared model rules.
             out.println(e.getMessage());
         } catch (RepositoryException e) {
             // Show a plain storage message while keeping SQL details in the exception.
@@ -104,16 +110,19 @@ public class ConsoleMenu {
     }
 
     private Gender promptGender() {
+        // Numbered choices turn typo-prone free-text answers into enum selections.
         Gender[] values = Gender.values();
         out.println("Gender:");
         for (int i = 0; i < values.length; i++) {
             out.println((i + 1) + ". " + values[i].getDisplayName());
         }
         int choice = prompt("Gender choice", s -> InputValidator.parseMenuChoice(s, values.length));
+        // The menu presents 1-based choices while Java arrays use zero-based indexes.
         return values[choice - 1];
     }
 
     private TrainingStatus promptTrainingStatus() {
+        // Numbered choices prevent invalid spellings such as "in-service".
         TrainingStatus[] values = TrainingStatus.values();
         out.println("Training status:");
         for (int i = 0; i < values.length; i++) {
@@ -122,10 +131,13 @@ public class ConsoleMenu {
         int choice = prompt(
                 "Training status choice",
                 s -> InputValidator.parseMenuChoice(s, values.length));
+        // The menu presents 1-based choices while Java arrays use zero-based indexes.
         return values[choice - 1];
     }
 
     private void listAnimals(Iterable<RescueAnimal> animals) {
+        // Both animal lists use this printer, replacing the original copy-pasted
+        // dog and monkey loops with one common display format.
         for (RescueAnimal animal : animals) {
             out.println(
                     "ID: " + animal.getId()
@@ -157,6 +169,8 @@ public class ConsoleMenu {
     private void reserveAnimal() {
         int id = prompt("Animal ID", InputValidator::parseId);
         try {
+            // The menu only identifies the animal; the service owns reservation
+            // rules so status and reservation checks remain in one place.
             service.reserve(id);
             out.println("Animal " + id + " reserved.");
         } catch (ValidationException e) {
@@ -167,9 +181,9 @@ public class ConsoleMenu {
         }
     }
 
-    // Repeats until valid input is received, then returns the parsed value.
-    // Validation errors are printed to the console.
     private <T> T prompt(String label, Function<String, T> parser) {
+        // One generic re-prompt loop serves every field. The parser both converts
+        // the text and rejects invalid values, with validation errors shown here.
         while (true) {
             out.print(label + ": ");
             if (!in.hasNextLine()) {
