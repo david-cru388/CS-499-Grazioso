@@ -25,7 +25,8 @@ import io.github.davidcru388.grazioso.model.RescueAnimal;
 public interface AnimalRepository {
     RescueAnimal save(RescueAnimal animal);
 
-    // The repository owns saved state; callers must not update a detached copy.
+    // This method belongs on the interface because the database needs to save the change permanently; 
+    // updating only a temporary copy in memory would not change the saved record.
     boolean markReserved(long id);
 
     Optional<RescueAnimal> findById(long id);

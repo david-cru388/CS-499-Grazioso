@@ -26,20 +26,21 @@ import java.util.Optional;
 import io.github.davidcru388.grazioso.model.RescueAnimal;
 
 public class HashMapAnimalRepository implements AnimalRepository {
-    // LinkedHashMap preserves intake order while retaining O(1) average lookups
+    // LinkedHashMap preserves intake order while retaining O(1) average lookups.
     private final Map<Long, RescueAnimal> byId = new LinkedHashMap<>();
+    // Each name can match multiple animals, so each normalized key owns a list.
     private final Map<String, List<RescueAnimal>> byName = new HashMap<>();
+    // Since multiple animals can share a name, each name maps to a list.
     private long nextId = 1;
 
     private static String nameKey(String name) {
-        // Locale.ROOT avoids language-specific casing.
-        // Names are ASCII-validated, so Unicode normalization is unnecessary.
+        // Names are converted to lowercase using standard rules because they are already checked for valid characters.
         return name.strip().toLowerCase(Locale.ROOT);
     }
 
     @Override
     public RescueAnimal save(RescueAnimal animal) {
-        // Keep both indexes in sync
+        // Keep both indexes in sync.
         animal.assignId(nextId++);
         byId.put(animal.getId(), animal);
         byName.computeIfAbsent(nameKey(animal.getName()), k -> new ArrayList<>()).add(animal);
@@ -48,6 +49,8 @@ public class HashMapAnimalRepository implements AnimalRepository {
 
     @Override
     public boolean markReserved(long id) {
+        // The service enforces status and reservation rules; this repository
+        // only records the requested change for the matching saved animal.
         RescueAnimal animal = byId.get(id);
         if (animal == null) {
             return false;
@@ -67,7 +70,7 @@ public class HashMapAnimalRepository implements AnimalRepository {
         if (name == null) {
             return List.of();
         }
-        // O(1) average lookup plus k matches
+        // O(1) average lookup plus k matches.
         return List.copyOf(byName.getOrDefault(nameKey(name), List.of()));
     }
 

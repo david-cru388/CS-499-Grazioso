@@ -15,6 +15,9 @@
 
 package io.github.davidcru388.grazioso.validation;
 
+// This is an unchecked exception so constructors and parsers can validate data without forcing every 
+// caller to handle errors. It means the user provided bad input, whereas RepositoryException means the 
+// database or storage failed.
 public class ValidationException extends RuntimeException {
     public ValidationException(String message) {
         super(message);

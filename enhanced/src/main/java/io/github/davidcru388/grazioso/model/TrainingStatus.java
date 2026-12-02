@@ -18,6 +18,8 @@
 
 package io.github.davidcru388.grazioso.model;
 
+// The enum fixes the allowed training stages and matches their names in the
+// lookup table. Renaming a constant also requires updating stored database values.
 public enum TrainingStatus {
     INTAKE("Intake"),
     PHASE_I("Phase I"),

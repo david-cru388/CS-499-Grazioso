@@ -21,15 +21,20 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
+import io.github.davidcru388.grazioso.model.RescueAnimal;
+
 public final class InputValidator {
-    // Restrict text to ASCII to block look-alike characters and encoding variants.
+    // Allowlist validation defines exactly which ASCII characters are allowed.
+    // This rejects everything else instead of trying to sanitize it
     private static final Pattern TEXT_PATTERN = Pattern.compile("[A-Za-z '-]{1,40}");
 
+    // Utility class: all behavior is exposed through static methods.
     private InputValidator() {
     }
 
     public static int parseAge(String input) {
-        return parseIntInRange(input, "Age", 0, 30);
+        // Use the shared model limits so the validator and constructors always agree on the age rules.
+        return parseIntInRange(input, "Age", RescueAnimal.MIN_AGE, RescueAnimal.MAX_AGE);
     }
 
     public static int parseMenuChoice(String input, int max) {
@@ -37,6 +42,7 @@ public final class InputValidator {
     }
 
     public static int parseId(String input) {
+        //Because repository IDs are assigned automatically, any positive number up to Java's maximum limit is allowed.
         return parseIntInRange(input, "ID", 1, Integer.MAX_VALUE);
     }
 
@@ -97,6 +103,7 @@ public final class InputValidator {
 
         LocalDate date;
         try {
+            // A fixed ISO format avoids ambiguous dates such as 03/04.
             date = LocalDate.parse(input.strip());
         } catch (DateTimeParseException e) {
             // Give callers a stable, readable message instead of the parser's details.
@@ -120,6 +127,8 @@ public final class InputValidator {
 
         String text = input.strip();
         // matches() checks the entire text, so a valid prefix cannot hide extra input.
+        // This checks the entire input to make sure no extra characters sneak in, and requires at least 
+        // one actual letter so it does not accept just spaces, hyphens, or apostrophes.
         if (!TEXT_PATTERN.matcher(text).matches()
                 || text.codePoints().noneMatch(Character::isLetter)) {
             throw new ValidationException(

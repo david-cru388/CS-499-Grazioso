@@ -16,6 +16,8 @@
 
 package io.github.davidcru388.grazioso.model;
 
+// A fixed enum prevents typos and invalid values and provides a stable list
+// of choices for the application.
 public enum Gender {
     MALE("Male"),
     FEMALE("Female");

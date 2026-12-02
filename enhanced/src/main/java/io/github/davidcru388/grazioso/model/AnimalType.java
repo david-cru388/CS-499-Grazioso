@@ -17,6 +17,8 @@
 
 package io.github.davidcru388.grazioso.model;
 
+// A fixed enum prevents misspelled animal types and matches the database's
+// animal_type values instead of storing strings.
 public enum AnimalType {
     DOG("Dog"),
     MONKEY("Monkey");

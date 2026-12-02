@@ -132,6 +132,8 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void initializesExistingDatabaseWithoutDuplicatingLookupRows() {
+        // Reopening the database confirms that saved animal data is kept safe and starting 
+        // up again does not create duplicate entries.
         SqliteAnimalRepository repository = newRepository("reopen.db");
         repository.save(dog("Rex", TrainingStatus.PHASE_I));
 
@@ -155,6 +157,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void treatsSqlSyntaxInNameAsData() {
+        // Parameterized SQL treats the injection-style text as data, not SQL syntax.
         SqliteAnimalRepository repository = newRepository("injection.db");
         String injectionLikeName = "Robert' OR true OR 'x";
         RescueAnimal matchingAnimal = repository.save(dog(injectionLikeName, TrainingStatus.PHASE_I));
@@ -169,6 +172,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void rollsBackAnimalInsertWhenMonkeyInsertFails() throws SQLException {
+        // The transaction must leave no animal row behind when the insert fails.
         String jdbcUrl = databaseUrl("rollback.db");
         SqliteAnimalRepository repository = new SqliteAnimalRepository(jdbcUrl);
         repository.save(dog("Terry", TrainingStatus.PHASE_I));
@@ -201,6 +205,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void databaseRejectsAgeOutsideCheckConstraint() throws SQLException {
+        // This protects the database rule when a row bypasses Java constructors.
         String jdbcUrl = databaseUrl("age-check.db");
         new SqliteAnimalRepository(jdbcUrl);
         String sql = """

@@ -30,10 +30,14 @@ import io.github.davidcru388.grazioso.validation.ValidationException;
 public class RescueAnimalService {
     private final AnimalRepository repository;
 
+    // Dependency injection lets the same rules run with list, HashMap, or SQLite
+    // storage; replacing the repository does not require changing this service.
     public RescueAnimalService(AnimalRepository repository) {
         this.repository = repository;
     }
 
+    // These pass-through methods keep menu code out of storage details; business
+    // rules can be added here later without changing the UI.
     public RescueAnimal intake(RescueAnimal animal) {
         return repository.save(animal);
     }
@@ -50,6 +54,8 @@ public class RescueAnimalService {
         RescueAnimal animal = repository.findById(id)
                 .orElseThrow(() -> new ValidationException("No animal found with ID " + id + "."));
 
+        // Reservation rules belong in the service, so every caller gets the same
+        // result regardless of whether it comes from a menu or another client.
         if (animal.getTrainingStatus() != TrainingStatus.IN_SERVICE) {
             throw new ValidationException("Only in-service animals can be reserved.");
         }
@@ -57,6 +63,8 @@ public class RescueAnimalService {
             throw new ValidationException("This animal is already reserved.");
         }
 
+        // The check is not an atomic storage guarantee: SQLite can change between
+        // the read and update, so markReserved's UPDATE is the real final guard.
         if (!repository.markReserved(id)) {
             throw new ValidationException("Animal with ID " + id + " could not be reserved.");
         }
@@ -67,15 +75,16 @@ public class RescueAnimalService {
 
     public List<RescueAnimal> availableAnimals() {
         List<RescueAnimal> available = new ArrayList<>();
+        // Filtering scans every animal in O(n) and works for all repository
+        // implementations, keeping storage-specific reporting out of this method.
         for (RescueAnimal animal : repository.findAll()) {
             if (animal.getTrainingStatus() == TrainingStatus.IN_SERVICE && !animal.isReserved()) {
                 available.add(animal);
             }
         }
 
-        // Sort only the k available animals with O(k log k) sorting.
-        // The ID tie-breaker keeps same-name animals in order.
-
+        // Sorting only k available animals costs O(k log k); the ID tie-breaker
+        // makes same-name results deterministic instead of dependent on intake order.
         available.sort(Comparator
                 .comparing(RescueAnimal::getName, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingLong(RescueAnimal::getId));

@@ -28,12 +28,14 @@ class InputValidatorTest {
 
     @Test
     void acceptsAgeBoundaries() {
+        // The allowed age range is from 0 to 30, including both 0 and 30.
         assertEquals(0, InputValidator.parseAge("0"));
         assertEquals(30, InputValidator.parseAge("30"));
     }
 
     @Test
     void rejectsAgeOutsideRange() {
+        // One value below and one value above the same age bounds are rejected.
         assertThrows(ValidationException.class, () -> InputValidator.parseAge("-1"));
         assertThrows(ValidationException.class, () -> InputValidator.parseAge("31"));
     }
@@ -111,12 +113,14 @@ class InputValidatorTest {
 
     @Test
     void acceptsNamesAndStripsWhitespace() {
+        // 40 characters is the accepted name limit and whitespace is removed.
         assertEquals("Anne-Marie O'Neil", InputValidator.validateName(" Anne-Marie O'Neil "));
         assertEquals("A".repeat(40), InputValidator.validateName("A".repeat(40)));
     }
 
     @Test
     void rejectsInvalidNames() {
+        // 40 characters is accepted above; 41 characters must be rejected.
         assertThrows(ValidationException.class, () -> InputValidator.validateName(""));
         assertThrows(ValidationException.class, () -> InputValidator.validateName("Name123"));
         assertThrows(ValidationException.class, () -> InputValidator.validateName("Björn"));
