@@ -20,10 +20,10 @@ import java.time.LocalDate;
 import io.github.davidcru388.grazioso.validation.InputValidator;
 import io.github.davidcru388.grazioso.validation.ValidationException;
 
-// Making Monkey final prevents a subclass from overriding behavior and bypassing validation.
+// Making Monkey final prevents a subclass from overriding and bypassing validation.
 public final class Monkey extends RescueAnimal {
     // Public limits let the menu and tests use the same validated ranges as
-    // constructors, based on realistic measurements chosen for the species in E1.
+    // constructors, based on realistic measurements chosen for the species
     public static final double MIN_WEIGHT_LB = 0.1;
     public static final double MAX_WEIGHT_LB = 60;
 

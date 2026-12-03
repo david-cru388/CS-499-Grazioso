@@ -61,8 +61,7 @@ public class ConsoleMenu {
                     // preserves testability and leaves normal application cleanup intact.
                     return;
                 }
-                // This is impossible for validated choices, but a later menu item
-                // needs an explicit case and should fail immediately if it is missed.
+                // // Should never happen with validated input but fail immediately if it is missed.
                 default -> throw new IllegalStateException("Unexpected menu choice: " + choice);
             }
         }
@@ -137,7 +136,7 @@ public class ConsoleMenu {
 
     private void listAnimals(Iterable<RescueAnimal> animals) {
         // Both animal lists use this printer, replacing the original copy-pasted
-        // dog and monkey loops with one common display format.
+        // dog and monkey loops
         for (RescueAnimal animal : animals) {
             out.println(
                     "ID: " + animal.getId()

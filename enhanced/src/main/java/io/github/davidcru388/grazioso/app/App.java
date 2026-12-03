@@ -42,8 +42,8 @@ public class App {
                         }
                         new ConsoleMenu(service, new Scanner(System.in), System.out).run();
                 } catch (RepositoryException e) {
-                        // Do not expose file paths, SQL, or a stack trace to the user;
-                        // this plain message is safer and avoids implementation leakage.
+                        // Prevents exposing file paths, SQL, or stack traces to the user;
+                        // avoids leaking how the database is implemented.
                         System.out.println("Could not open the database.");
                         return;
                 }
@@ -51,8 +51,7 @@ public class App {
 
         // Configuration keeps database paths out of source and real data out of the repository.
         private static String databaseUrl() {
-                // Explicit command-line configuration wins, then an environment
-                // override, and finally a local default so the app needs no setup.
+                // Try the configured database path; otherwise use the default.
                 String path = System.getProperty("grazioso.db");
                 if (path == null) {
                         path = System.getenv("GRAZIOSO_DB");
@@ -64,8 +63,8 @@ public class App {
         }
 
         private static void seedSampleData(RescueAnimalService service) {
-                // These are the original IT-145 sample animals, retained so the
-                // enhanced application starts with familiar demonstration data.
+                // These are the original sample animals, kept so the
+                // enhanced application starts with familiar data.
                 service.intake(new Dog(
                                 "Spot",
                                 Gender.MALE,
