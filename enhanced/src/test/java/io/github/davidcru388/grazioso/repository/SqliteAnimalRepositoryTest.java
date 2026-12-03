@@ -132,8 +132,8 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void initializesExistingDatabaseWithoutDuplicatingLookupRows() {
-        // Reopening the database confirms that saved animal data is kept safe and starting 
-        // up again does not create duplicate entries.
+        // Reopening the database confirms that saved animal data remains intact
+        // and startup does not create duplicate lookup or animal rows.
         SqliteAnimalRepository repository = newRepository("reopen.db");
         repository.save(dog("Rex", TrainingStatus.PHASE_I));
 
@@ -184,7 +184,7 @@ class SqliteAnimalRepositoryTest {
                     "DELETE FROM monkey_species WHERE species_name = 'MARMOSET'");
         }
 
-        Monkey tamarin = new Monkey(
+        Monkey monkeyUsingDeletedSpecies = new Monkey(
                 "Tami",
                 Gender.FEMALE,
                 2,
@@ -199,7 +199,9 @@ class SqliteAnimalRepositoryTest {
                 20.0,
                 18.0);
 
-        assertThrows(RepositoryException.class, () -> repository.save(tamarin));
+        assertThrows(
+                RepositoryException.class,
+                () -> repository.save(monkeyUsingDeletedSpecies));
         assertEquals(previousAnimalCount, repository.findAll().size());
     }
 

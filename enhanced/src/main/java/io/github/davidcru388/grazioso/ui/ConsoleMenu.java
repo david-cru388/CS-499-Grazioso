@@ -17,11 +17,14 @@
 package io.github.davidcru388.grazioso.ui;
 
 import java.io.PrintStream;
+import java.time.LocalDate;
 import java.util.Scanner;
 import java.util.function.Function;
 
 import io.github.davidcru388.grazioso.model.Dog;
 import io.github.davidcru388.grazioso.model.Gender;
+import io.github.davidcru388.grazioso.model.Monkey;
+import io.github.davidcru388.grazioso.model.MonkeySpecies;
 import io.github.davidcru388.grazioso.model.RescueAnimal;
 import io.github.davidcru388.grazioso.model.TrainingStatus;
 import io.github.davidcru388.grazioso.repository.RepositoryException;
@@ -34,6 +37,17 @@ public class ConsoleMenu {
     private final Scanner in;
     private final PrintStream out;
 
+    // Shared answers are collected once for both dog and monkey intake.
+    private record AnimalBasics(
+            String name,
+            Gender gender,
+            int ageYears,
+            LocalDate acquisitionDate,
+            String acquisitionCountry,
+            TrainingStatus trainingStatus,
+            String inServiceCountry) {
+    }
+
     public ConsoleMenu(RescueAnimalService service, Scanner in, PrintStream out) {
         this.service = service;
         this.in = in;
@@ -41,60 +55,61 @@ public class ConsoleMenu {
     }
 
     public void run() {
-        while (true) {
-            out.println();
-            out.println("Rescue Animal System");
-            out.println("1. Add a dog");
-            out.println("2. List all animals");
-            out.println("3. List available animals");
-            out.println("4. Reserve an animal");
-            out.println("5. Quit");
+        try {
+            while (true) {
+                out.println();
+                out.println("Rescue Animal System");
+                out.println("1. Add a dog");
+                out.println("2. Add a monkey");
+                out.println("3. List all animals");
+                out.println("4. List available animals");
+                out.println("5. Reserve an animal");
+                out.println("6. Quit");
 
-            int choice = prompt("Choice", s -> InputValidator.parseMenuChoice(s, 5));
-            switch (choice) {
-                case 1 -> addDog();
-                case 2 -> listAllAnimals();
-                case 3 -> listAvailableAnimals();
-                case 4 -> reserveAnimal();
-                case 5 -> {
-                    // Returning exits the loop instead of terminating the JVM, which
-                    // preserves testability and leaves normal application cleanup intact.
-                    return;
+                int choice = prompt("Choice", s -> InputValidator.parseMenuChoice(s, 6));
+                switch (choice) {
+                    case 1 -> addDog();
+                    case 2 -> addMonkey();
+                    case 3 -> listAllAnimals();
+                    case 4 -> listAvailableAnimals();
+                    case 5 -> reserveAnimal();
+                    case 6 -> {
+                        // Returning exits the loop instead of terminating the JVM,
+                        // preserving testability and normal application cleanup.
+                        return;
+                    }
+                    // Validated input makes this unreachable, but a missed menu
+                    // case should fail immediately rather than silently do nothing.
+                    default -> throw new IllegalStateException(
+                            "Unexpected menu choice: " + choice);
                 }
-                // // Should never happen with validated input but fail immediately if it is missed.
-                default -> throw new IllegalStateException("Unexpected menu choice: " + choice);
             }
+        } catch (InputEndedException e) {
+            // Closing input is a normal way to leave, so exit quietly.
+            out.println("Input ended. Exiting.");
         }
     }
 
     private void addDog() {
-        String name = prompt("Name", InputValidator::validateName);
+        AnimalBasics basics = promptBasics();
         String breed = prompt("Breed", s -> InputValidator.validateText(s, "Breed"));
-        Gender gender = promptGender();
-        int ageYears = prompt("Age", InputValidator::parseAge);
         double weightLb = prompt(
                 "Weight (lb)",
                 s -> InputValidator.parseMeasurement(
                         s, "Weight", Dog.MIN_WEIGHT_LB, Dog.MAX_WEIGHT_LB));
-        var acquisitionDate = prompt("Acquisition date (yyyy-MM-dd)", InputValidator::parseDate);
-        String acquisitionCountry = prompt("Acquisition country",
-                s -> InputValidator.validateText(s, "Acquisition country"));
-        TrainingStatus trainingStatus = promptTrainingStatus();
-        String inServiceCountry = prompt("In-service country",
-                s -> InputValidator.validateText(s, "In-service country"));
 
         try {
             // Newly entered animals are not reserved.
             Dog dog = new Dog(
-                    name,
-                    gender,
-                    ageYears,
+                    basics.name(),
+                    basics.gender(),
+                    basics.ageYears(),
                     weightLb,
-                    acquisitionDate,
-                    acquisitionCountry,
-                    trainingStatus,
+                    basics.acquisitionDate(),
+                    basics.acquisitionCountry(),
+                    basics.trainingStatus(),
                     false,
-                    inServiceCountry,
+                    basics.inServiceCountry(),
                     breed);
             service.intake(dog);
             out.println("Dog added with ID " + dog.getId() + ".");
@@ -108,27 +123,95 @@ public class ConsoleMenu {
         }
     }
 
-    private Gender promptGender() {
-        // Numbered choices turn typo-prone free-text answers into enum selections.
-        Gender[] values = Gender.values();
-        out.println("Gender:");
-        for (int i = 0; i < values.length; i++) {
-            out.println((i + 1) + ". " + values[i].getDisplayName());
+    private void addMonkey() {
+        AnimalBasics basics = promptBasics();
+        double weightLb = prompt(
+                "Weight (lb)",
+                s -> InputValidator.parseMeasurement(
+                        s, "Weight", Monkey.MIN_WEIGHT_LB, Monkey.MAX_WEIGHT_LB));
+        MonkeySpecies species = promptChoice(
+                "Species", MonkeySpecies.values(), MonkeySpecies::getDisplayName);
+        double tailLengthIn = prompt(
+                "Tail length (in)",
+                s -> InputValidator.parseMeasurement(
+                        s, "Tail length",
+                        Monkey.MIN_TAIL_LENGTH_IN, Monkey.MAX_TAIL_LENGTH_IN));
+        double heightIn = prompt(
+                "Height (in)",
+                s -> InputValidator.parseMeasurement(
+                        s, "Height", Monkey.MIN_HEIGHT_IN, Monkey.MAX_HEIGHT_IN));
+        double bodyLengthIn = prompt(
+                "Body length (in)",
+                s -> InputValidator.parseMeasurement(
+                        s, "Body length",
+                        Monkey.MIN_BODY_LENGTH_IN, Monkey.MAX_BODY_LENGTH_IN));
+
+        try {
+            // Newly entered animals are not reserved.
+            Monkey monkey = new Monkey(
+                    basics.name(),
+                    basics.gender(),
+                    basics.ageYears(),
+                    weightLb,
+                    basics.acquisitionDate(),
+                    basics.acquisitionCountry(),
+                    basics.trainingStatus(),
+                    false,
+                    basics.inServiceCountry(),
+                    species,
+                    tailLengthIn,
+                    heightIn,
+                    bodyLengthIn);
+            service.intake(monkey);
+            out.println("Monkey added with ID " + monkey.getId() + ".");
+        } catch (ValidationException e) {
+            // Prompted fields were checked individually, but the constructor
+            // provides the shared model validation and species rules.
+            out.println(e.getMessage());
+        } catch (RepositoryException e) {
+            out.println(e.getMessage());
         }
-        int choice = prompt("Gender choice", s -> InputValidator.parseMenuChoice(s, values.length));
-        // The menu presents 1-based choices while Java arrays use zero-based indexes.
-        return values[choice - 1];
     }
 
-    private TrainingStatus promptTrainingStatus() {
-        // Numbered choices prevent invalid spellings such as "in-service".
-        TrainingStatus[] values = TrainingStatus.values();
-        out.println("Training status:");
+    private AnimalBasics promptBasics() {
+        // Common questions are asked once for both animal types, avoiding
+        // copy-pasted intake prompts while species-specific fields stay separate.
+        String name = prompt("Name", InputValidator::validateName);
+        Gender gender = promptChoice(
+                "Gender", Gender.values(), Gender::getDisplayName);
+        int ageYears = prompt("Age", InputValidator::parseAge);
+        LocalDate acquisitionDate = prompt(
+                "Acquisition date (yyyy-MM-dd)", InputValidator::parseDate);
+        String acquisitionCountry = prompt(
+                "Acquisition country",
+                s -> InputValidator.validateText(s, "Acquisition country"));
+        TrainingStatus trainingStatus = promptChoice(
+                "Training status",
+                TrainingStatus.values(),
+                TrainingStatus::getDisplayName);
+        String inServiceCountry = prompt(
+                "In-service country",
+                s -> InputValidator.validateText(s, "In-service country"));
+        return new AnimalBasics(
+                name,
+                gender,
+                ageYears,
+                acquisitionDate,
+                acquisitionCountry,
+                trainingStatus,
+                inServiceCountry);
+    }
+
+    private <E extends Enum<E>> E promptChoice(
+            String label, E[] values, Function<E, String> displayName) {
+        // Numbered choices prevent typo-prone free text; all enum display
+        // names can share this one prompt instead of copy-pasting each list.
+        out.println(label + ":");
         for (int i = 0; i < values.length; i++) {
-            out.println((i + 1) + ". " + values[i].getDisplayName());
+            out.println((i + 1) + ". " + displayName.apply(values[i]));
         }
         int choice = prompt(
-                "Training status choice",
+                label + " choice",
                 s -> InputValidator.parseMenuChoice(s, values.length));
         // The menu presents 1-based choices while Java arrays use zero-based indexes.
         return values[choice - 1];
@@ -186,7 +269,9 @@ public class ConsoleMenu {
         while (true) {
             out.print(label + ": ");
             if (!in.hasNextLine()) {
-                throw new IllegalStateException("Input ended.");
+                // A dedicated type catches only normal end-of-input instead of
+                // swallowing unrelated IllegalStateException bugs in run().
+                throw new InputEndedException();
             }
             try {
                 return parser.apply(in.nextLine());

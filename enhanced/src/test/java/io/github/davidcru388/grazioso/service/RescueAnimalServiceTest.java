@@ -44,7 +44,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class RescueAnimalServiceTest {
 
-    // This setup tests every shared rule against each repository to prove that the service can use any of them interchangeably.
+    // Testing each repository proves that service rules work with every storage
+    // implementation behind the shared repository interface.
     static Stream<Named<Supplier<AnimalRepository>>> repositories() {
         return Stream.of(
                 Named.of("InMemoryAnimalRepository", InMemoryAnimalRepository::new),

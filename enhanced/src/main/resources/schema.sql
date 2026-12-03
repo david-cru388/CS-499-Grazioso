@@ -47,7 +47,8 @@ CREATE TABLE IF NOT EXISTS animal (
     gender             TEXT NOT NULL CHECK (gender IN ('MALE', 'FEMALE')),
     age_years          INTEGER NOT NULL CHECK (age_years BETWEEN 0 AND 30),
     -- Dogs and monkeys have different realistic weight ranges, matching the
-    -- Dog and Monkey constants used by the Java constructors.
+    -- Dog and Monkey constants used by the Java constructors. The _lb unit
+    -- makes the stored measurement explicit and prevents unit ambiguity.
     weight_lb          REAL NOT NULL CHECK (
                            (animal_type = 'DOG' AND weight_lb BETWEEN 1 AND 250)
                            OR
@@ -66,8 +67,6 @@ CREATE TABLE IF NOT EXISTS animal (
     in_service_country TEXT NOT NULL
 );
 
--- Keep unit names explicit, avoiding ambiguity about whether measurements
--- are pounds or inches (an E1 data-model decision).
 -- Separate subtype tables avoid a wide animal table full of irrelevant NULLs.
 -- ON DELETE CASCADE prevents orphaned dog or monkey rows after an animal deletion.
 CREATE TABLE IF NOT EXISTS dog (
@@ -78,6 +77,7 @@ CREATE TABLE IF NOT EXISTS dog (
 CREATE TABLE IF NOT EXISTS monkey (
     animal_id       INTEGER PRIMARY KEY REFERENCES animal(id) ON DELETE CASCADE,
     species_id      INTEGER NOT NULL REFERENCES monkey_species(id),
+    -- _in names keep every monkey measurement unit explicit (E1 decision).
     tail_length_in  REAL NOT NULL CHECK (tail_length_in BETWEEN 1 AND 40),
     height_in       REAL NOT NULL CHECK (height_in BETWEEN 1 AND 48),
     body_length_in  REAL NOT NULL CHECK (body_length_in BETWEEN 1 AND 40)

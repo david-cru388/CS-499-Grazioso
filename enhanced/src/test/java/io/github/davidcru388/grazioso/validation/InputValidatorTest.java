@@ -120,7 +120,8 @@ class InputValidatorTest {
 
     @Test
     void rejectsInvalidNames() {
-        // 40 characters is accepted above; 41 characters must be rejected.
+        // Reject empty text, digits, accented letters, punctuation-only input,
+        // and control characters while allowing 40-character names.
         assertThrows(ValidationException.class, () -> InputValidator.validateName(""));
         assertThrows(ValidationException.class, () -> InputValidator.validateName("Name123"));
         assertThrows(ValidationException.class, () -> InputValidator.validateName("Björn"));

@@ -63,8 +63,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
     public SqliteAnimalRepository(String jdbcUrl) {
         this.jdbcUrl = jdbcUrl;
-        // Initializing before the app starts means the database is ready for use,
-        // and a broken database fails where App can show a plain startup message.
+        // App creates this repository during startup, so schema initialization
+        // runs before the menu and startup failures can show a plain message.
         initializeSchema();
     }
 
@@ -266,8 +266,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
     @Override
     public List<RescueAnimal> findAll() {
-        // ID order is predictable and matches the in-memory repositories; shared
-        // tests and caller-facing behavior therefore do not depend on row ordering.
+        // Shared tests depend on intake order, and sorting by ID provides the
+        // predictable order that matches the in-memory repositories.
         String sql = BASE_SELECT + " ORDER BY a.id";
         try (Connection connection = connect();
                 PreparedStatement statement = connection.prepareStatement(sql);

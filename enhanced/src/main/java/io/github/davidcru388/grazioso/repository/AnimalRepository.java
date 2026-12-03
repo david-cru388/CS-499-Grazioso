@@ -25,7 +25,8 @@ import io.github.davidcru388.grazioso.model.RescueAnimal;
 public interface AnimalRepository {
     RescueAnimal save(RescueAnimal animal);
 
-    // This method belongs on the interface because the database needs to save the change permanently; 
+    // This method belongs on the interface because persistent repositories must
+    // save the reservation change, while in-memory repositories update their state.
     // updating only a temporary copy in memory would not change the saved record.
     boolean markReserved(long id);
 

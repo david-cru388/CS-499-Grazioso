@@ -25,7 +25,7 @@ import io.github.davidcru388.grazioso.model.RescueAnimal;
 
 public final class InputValidator {
     // Allowlist validation defines exactly which ASCII characters are allowed.
-    // This rejects everything else instead of trying to sanitize it
+    // This rejects everything else instead of trying to sanitize it.
     private static final Pattern TEXT_PATTERN = Pattern.compile("[A-Za-z '-]{1,40}");
 
     // Utility class: all behavior is exposed through static methods.
@@ -42,7 +42,8 @@ public final class InputValidator {
     }
 
     public static int parseId(String input) {
-        //Because repository IDs are assigned automatically, any positive number up to Java's maximum limit is allowed.
+        // Repository IDs are assigned automatically, so any positive number
+        // up to Java's maximum limit is accepted.
         return parseIntInRange(input, "ID", 1, Integer.MAX_VALUE);
     }
 
@@ -126,9 +127,8 @@ public final class InputValidator {
         }
 
         String text = input.strip();
-        // matches() checks the entire text, so a valid prefix cannot hide extra input.
-        // This checks the entire input to make sure no extra characters sneak in, and requires at least 
-        // one actual letter so it does not accept just spaces, hyphens, or apostrophes.
+        // matches() rejects extra characters beyond the allowlist and requires
+        // at least one letter so spaces, hyphens, or apostrophes cannot stand alone.
         if (!TEXT_PATTERN.matcher(text).matches()
                 || text.codePoints().noneMatch(Character::isLetter)) {
             throw new ValidationException(

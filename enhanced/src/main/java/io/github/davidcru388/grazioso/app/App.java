@@ -53,10 +53,12 @@ public class App {
         private static String databaseUrl() {
                 // Try the configured database path; otherwise use the default.
                 String path = System.getProperty("grazioso.db");
-                if (path == null) {
+                // A blank override would create an in-memory database without saving,
+                // so treat blank system and environment values as unset.
+                if (path == null || path.isBlank()) {
                         path = System.getenv("GRAZIOSO_DB");
                 }
-                if (path == null) {
+                if (path == null || path.isBlank()) {
                         path = "grazioso.db";
                 }
                 return "jdbc:sqlite:" + path;

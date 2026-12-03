@@ -30,11 +30,13 @@ public class HashMapAnimalRepository implements AnimalRepository {
     private final Map<Long, RescueAnimal> byId = new LinkedHashMap<>();
     // Each name can match multiple animals, so each normalized key owns a list.
     private final Map<String, List<RescueAnimal>> byName = new HashMap<>();
-    // Since multiple animals can share a name, each name maps to a list.
+    // The repository assigns IDs because callers do not choose them; incrementing
+    // the counter gives every saved animal a unique ID with no collisions.
     private long nextId = 1;
 
     private static String nameKey(String name) {
-        // Names are converted to lowercase using standard rules because they are already checked for valid characters.
+        // Locale.ROOT keeps lowercasing consistent on every machine. Names are
+        // ASCII-only, so Unicode normalization is unnecessary.
         return name.strip().toLowerCase(Locale.ROOT);
     }
 
