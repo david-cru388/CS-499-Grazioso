@@ -42,9 +42,6 @@ IT-145 in 2022 and enhanced for SNHU's CS 499 capstone.
 
 ![Before and after architecture: one Driver class vs. layered packages](docs/enhancement_1_architecture_before_after.png)
 
-Before: one class did everything. After: each layer has one job and depends
-only on the layer below.
-
 ## Requirements
 
 - JDK 21 or newer
