@@ -61,7 +61,7 @@ The test suite contains 61 tests.
 From `enhanced/`, run:
 
 ```sh
-GRAZIOSO_DB=./grazioso.db mvn -q compile exec:java -Dexec.mainClass=io.github.davidcru388.grazioso.app.App
+mvn -q compile exec:java -Dexec.mainClass=io.github.davidcru388.grazioso.app.App
 ```
 
 ## Database location
