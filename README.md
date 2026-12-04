@@ -67,9 +67,6 @@ From `enhanced/`, run:
 GRAZIOSO_DB=./grazioso.db mvn -q compile exec:java -Dexec.mainClass=io.github.davidcru388.grazioso.app.App
 ```
 
-The Maven exec command was verified with a temporary `GRAZIOSO_DB` path by
-launching the app and selecting Quit from the menu.
-
 ## Database location
 
 By default, the database is `grazioso.db` in the directory where the app is
