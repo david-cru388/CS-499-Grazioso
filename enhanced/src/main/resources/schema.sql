@@ -38,7 +38,7 @@ INSERT OR IGNORE INTO monkey_species (id, species_name) VALUES
     (5, 'MACAQUE'),
     (6, 'TAMARIN');
 
--- Extra database protection: these constraints keep bad rows out even if a hand
+-- Extra database protection (defense in depth): these constraints keep bad rows out even if a hand
 -- edit, another tool, or a future code path skips the Java validation.
 CREATE TABLE IF NOT EXISTS animal (
     id                 INTEGER PRIMARY KEY,

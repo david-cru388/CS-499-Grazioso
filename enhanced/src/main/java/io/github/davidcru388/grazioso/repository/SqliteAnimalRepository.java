@@ -193,7 +193,7 @@ public class SqliteAnimalRepository implements AnimalRepository {
                 animal.assignId(newId);
                 return animal;
             } catch (SQLException e) {
-                // Roll back so dog or monkey details cannot leave an animal row alone.
+                // Roll back so a failed dog or monkey insert cannot leave an animal row without its details.
                 connection.rollback();
                 throw e;
             }

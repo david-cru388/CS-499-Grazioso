@@ -2,8 +2,8 @@
  * File:     ConsoleMenu.java
  * Project:  CS-499-Grazioso
  * Author:   David Cruz
- *   Date:     2026-12-11
- *   Version:  1.1
+ * Date:     2026-12-11
+ * Version:  1.1
  *
  * Purpose:
  *   Provides the console interface for managing rescue animals.

@@ -123,7 +123,6 @@ class InputValidatorTest {
     @Test
     void acceptsNamesAndStripsWhitespace() {
         // Valid names must accept the 40-character boundary and remove surrounding whitespace.
-        // 40 characters is the accepted name limit and whitespace is removed.
         assertEquals("Anne-Marie O'Neil", InputValidator.validateName(" Anne-Marie O'Neil "));
         assertEquals("A".repeat(40), InputValidator.validateName("A".repeat(40)));
     }

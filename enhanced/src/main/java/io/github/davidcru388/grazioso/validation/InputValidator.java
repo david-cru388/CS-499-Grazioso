@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 import io.github.davidcru388.grazioso.model.RescueAnimal;
 
 public final class InputValidator {
-    // Allowed-character validation defines exactly which ASCII characters are valid.
+    // Allowed-character (allowlist) validation defines exactly which ASCII characters are valid.
     // It rejects everything else instead of trying to clean or change it.
     private static final Pattern TEXT_PATTERN = Pattern.compile("[A-Za-z '-]{1,40}");
 

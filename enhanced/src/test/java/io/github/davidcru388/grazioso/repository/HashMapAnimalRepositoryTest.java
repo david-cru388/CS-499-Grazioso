@@ -78,7 +78,7 @@ class HashMapAnimalRepositoryTest {
 
     @Test
     void savingSameAnimalTwiceDoesNotAddDuplicateNameMatch() {
-        // Saving one object twice must not create a duplicate database record or name-search result.
+        // Saving one object twice must not create a duplicate entry or name-search result.
         HashMapAnimalRepository repository = new HashMapAnimalRepository();
         Dog rex = dog("Rex");
         repository.save(rex);
