@@ -18,7 +18,7 @@ import java.time.LocalDate;
 
 import io.github.davidcru388.grazioso.validation.InputValidator;
 
-// Making Dog final prevents a subclass from bypassing or overriding validation.
+// Making Dog final prevents another class from changing or skipping its validation.
 public final class Dog extends RescueAnimal {
     // The constructor and menu share these public limits, keeping one source
     // of truth for the realistic dog weight range chosen in E1.

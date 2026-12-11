@@ -2,7 +2,8 @@
  * File:     MonkeyTest.java
  * Project:  CS-499-Grazioso
  * Author:   David Cruz
- * Version:  1.1
+ * Date:     2026-12-11
+ * Version:  1.0
  *
  * Purpose:
  *   Tests that Monkey validates its species-specific model limits.
@@ -56,6 +57,7 @@ class MonkeyTest {
 
     @Test
     void acceptsWeightAtBothLimits() {
+        // The species-specific weight range must accept both inclusive boundaries.
         assertEquals(
                 Monkey.MIN_WEIGHT_LB,
                 validMonkeyWithWeight(Monkey.MIN_WEIGHT_LB).getWeightLb(),
@@ -68,6 +70,7 @@ class MonkeyTest {
 
     @Test
     void rejectsWeightJustOutsideLimits() {
+        // Small values outside the monkey weight limits prove validation catches boundary mistakes.
         // The species-specific limit is intentional: a 61-lb animal can be a
         // valid dog but is outside the realistic range for a monkey.
         assertThrows(
@@ -80,6 +83,7 @@ class MonkeyTest {
 
     @Test
     void rejectsNullSpecies() {
+        // A monkey needs a known species so the database and model can store it consistently.
         assertThrows(
                 ValidationException.class,
                 () -> monkeyWith(10.0, null, 10.0, 20.0, 18.0));
@@ -87,6 +91,7 @@ class MonkeyTest {
 
     @Test
     void acceptsTailLengthAtBothLimits() {
+        // Tail measurements must include the accepted minimum and maximum.
         Monkey minimum = monkeyWith(
                 10.0,
                 MonkeySpecies.MARMOSET,
@@ -106,6 +111,7 @@ class MonkeyTest {
 
     @Test
     void rejectsTailLengthJustOutsideLimits() {
+        // Tail measurements immediately outside the range prove the limits are enforced.
         assertThrows(ValidationException.class,
                 () -> monkeyWith(
                         10.0,
@@ -124,6 +130,7 @@ class MonkeyTest {
 
     @Test
     void rejectsHeightOrBodyLengthOutOfRange() {
+        // Independent height and body-length checks prevent invalid monkey dimensions.
         assertThrows(ValidationException.class,
                 () -> monkeyWith(
                         10.0,
@@ -142,6 +149,7 @@ class MonkeyTest {
 
     @Test
     void usesMonkeyAnimalType() {
+        // The monkey model must report the animal type used by database mapping and validation.
         assertEquals(AnimalType.MONKEY, validMonkeyWithWeight(10.0).getType());
     }
 }

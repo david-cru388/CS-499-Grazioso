@@ -84,7 +84,7 @@ public class RescueAnimalService {
         }
 
         // Sorting only k available animals costs O(k log k); the ID tie-breaker
-        // makes same-name results deterministic instead of dependent on intake order.
+        // makes same-name results predictable instead of dependent on intake order.
         available.sort(Comparator
                 .comparing(RescueAnimal::getName, String.CASE_INSENSITIVE_ORDER)
                 .thenComparingLong(RescueAnimal::getId));

@@ -47,6 +47,7 @@ class HashMapAnimalRepositoryTest {
 
     @Test
     void findsNameIgnoringCaseAndSurroundingWhitespace() {
+        // Normalized name keys make accidental casing or whitespace differences find the same animal.
         HashMapAnimalRepository repository = new HashMapAnimalRepository();
         RescueAnimal rex = repository.save(dog("Rex"));
 
@@ -57,6 +58,7 @@ class HashMapAnimalRepositoryTest {
 
     @Test
     void findAllReturnsAnimalsInIntakeOrder() {
+        // Intake order keeps list-all output stable because a plain HashMap does not guarantee iteration order.
         HashMapAnimalRepository repository = new HashMapAnimalRepository();
         RescueAnimal first = repository.save(dog("Rex"));
         RescueAnimal second = repository.save(dog("Spot"));
@@ -66,6 +68,7 @@ class HashMapAnimalRepositoryTest {
 
     @Test
     void findByNameReturnsAnUnmodifiableList() {
+        // Callers must not alter repository indexes through the list returned by a search.
         HashMapAnimalRepository repository = new HashMapAnimalRepository();
         repository.save(dog("Rex"));
 
@@ -75,6 +78,7 @@ class HashMapAnimalRepositoryTest {
 
     @Test
     void savingSameAnimalTwiceDoesNotAddDuplicateNameMatch() {
+        // Saving one object twice must not create a duplicate database record or name-search result.
         HashMapAnimalRepository repository = new HashMapAnimalRepository();
         Dog rex = dog("Rex");
         repository.save(rex);

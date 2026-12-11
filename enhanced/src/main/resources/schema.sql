@@ -2,7 +2,7 @@
 -- Date: 2026-11-23
 -- Version: 1
 -- Purpose: Defines the SQLite schema for rescue animals and enum lookups.
--- Design notes: Separate subtype tables store dog/monkey-specific fields.
+-- Design notes: Separate dog and monkey tables store animal-specific fields.
 -- CHECK constraints repeat Java validation so every future data path is protected.
 
 -- Lookup tables keep the allowed values in one place and let SQLite reject
@@ -38,8 +38,8 @@ INSERT OR IGNORE INTO monkey_species (id, species_name) VALUES
     (5, 'MACAQUE'),
     (6, 'TAMARIN');
 
--- Defense in depth: these constraints protect the database even if a hand edit,
--- another tool, or a future code path bypasses the Java validation.
+-- Extra database protection: these constraints keep bad rows out even if a hand
+-- edit, another tool, or a future code path skips the Java validation.
 CREATE TABLE IF NOT EXISTS animal (
     id                 INTEGER PRIMARY KEY,
     animal_type        TEXT NOT NULL CHECK (animal_type IN ('DOG', 'MONKEY')),
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS animal (
     in_service_country TEXT NOT NULL
 );
 
--- Separate subtype tables avoid a wide animal table full of irrelevant NULLs.
+-- Separate dog and monkey tables avoid storing unrelated fields in the animal table.
 -- ON DELETE CASCADE prevents orphaned dog or monkey rows after an animal deletion.
 CREATE TABLE IF NOT EXISTS dog (
     animal_id INTEGER PRIMARY KEY REFERENCES animal(id) ON DELETE CASCADE,

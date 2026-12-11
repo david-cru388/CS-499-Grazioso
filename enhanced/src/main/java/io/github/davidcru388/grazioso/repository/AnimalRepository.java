@@ -27,7 +27,6 @@ public interface AnimalRepository {
 
     // This method belongs on the interface because persistent repositories must
     // save the reservation change, while in-memory repositories update their state.
-    // updating only a temporary copy in memory would not change the saved record.
     boolean markReserved(long id);
 
     Optional<RescueAnimal> findById(long id);

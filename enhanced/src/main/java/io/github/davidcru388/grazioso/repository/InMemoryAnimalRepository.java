@@ -23,8 +23,8 @@ import java.util.Optional;
 import io.github.davidcru388.grazioso.model.RescueAnimal;
 
 public class InMemoryAnimalRepository implements AnimalRepository {
-    // This list intentionally makes the baseline searches O(n), allowing the
-    // HashMap implementation to demonstrate the same behavior with indexes.
+    // This list intentionally requires each search to scan through the entries,
+    // so the HashMap implementation can demonstrate the benefit of indexes.
     private final List<RescueAnimal> animals = new ArrayList<>();
     private long nextId = 1;
 
@@ -62,8 +62,8 @@ public class InMemoryAnimalRepository implements AnimalRepository {
     @Override
     public List<RescueAnimal> findByName(String name) {
         // Keep the linear scan as the O(n) baseline for the HashMap comparison.
-        // This baseline differs from the normalized map key: whitespace and
-        // Locale.ROOT casing are not applied before equalsIgnoreCase here.
+        // This baseline differs from the HashMap key: surrounding whitespace and
+        // locale-independent lowercase matching are not applied here.
         List<RescueAnimal> matches = new ArrayList<>();
         for (RescueAnimal animal : animals) {
             if (animal.getName().equalsIgnoreCase(name)) {

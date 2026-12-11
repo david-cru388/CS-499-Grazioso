@@ -31,7 +31,7 @@ public class HashMapAnimalRepository implements AnimalRepository {
     // Each name can match multiple animals, so each normalized key owns a list.
     private final Map<String, List<RescueAnimal>> byName = new HashMap<>();
     // The repository assigns IDs because callers do not choose them; incrementing
-    // the counter gives every saved animal a unique ID with no collisions.
+    // the counter gives each saved animal a unique ID.
     private long nextId = 1;
 
     private static String nameKey(String name) {

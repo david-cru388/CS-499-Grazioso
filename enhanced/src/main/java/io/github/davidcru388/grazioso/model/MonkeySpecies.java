@@ -9,8 +9,8 @@
  *   Defines the monkey species in the rescue system.
  *
  * Design notes:
- *   Using a fixed set of species ensures valid entries and prevents nonsensical 
- *   inputs like 'cheeseburger.' This list includes the original sample species 
+ *   Using a fixed set of species ensures valid entries and prevents unrelated
+ *   inputs like 'cheeseburger.' This list includes the original sample species
  *   (marmoset, guenon, squirrel monkey) along with common service species 
  *   (capuchin, macaque, tamarin).
  *   

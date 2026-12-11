@@ -10,10 +10,10 @@
  *   rules that dogs and monkeys have in common.
  *
  * Design notes:
- *   This abstract base allows only the real Dog and Monkey subtypes. Its
+ *   This abstract base allows only the real Dog and Monkey classes. Its
  *   constructor validates all shared fields so invalid animals cannot exist,
  *   even outside the menu (database, seed data, and tests). Shared fields
- *   are mostly immutable, while the repository assigns the ID rather than the user.
+ *   are fixed after intake, while the repository assigns the ID rather than the user.
  */
 
 package io.github.davidcru388.grazioso.model;
@@ -59,7 +59,7 @@ public abstract class RescueAnimal {
             boolean reserved,
             String inServiceCountry) {
         // Animals are created from the menu, database, seed data, and tests,
-        // so the constructor validates choices that callers outside the menu may bypass.
+        // so the constructor verifies values even if a caller skips the menu.
         if (type == null) {
             throw new ValidationException("Animal type is required.");
         }

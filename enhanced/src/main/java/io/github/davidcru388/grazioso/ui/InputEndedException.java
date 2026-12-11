@@ -2,14 +2,15 @@
  * File:     InputEndedException.java
  * Project:  CS-499-Grazioso
  * Author:   David Cruz
- * Version:  1.1
+ * Date:     2026-12-11
+ * Version:  1.0
  *
  * Purpose:
  *   Reports that the console input stream ended normally.
  *
  * Design notes:
- *   A dedicated unchecked exception lets the menu exit quietly for EOF or piped
- *   input without swallowing unrelated IllegalStateException bugs.
+ *   A dedicated exception lets the menu exit quietly when input reaches the end
+ *   without swallowing unrelated programming errors.
  */
 
 package io.github.davidcru388.grazioso.ui;

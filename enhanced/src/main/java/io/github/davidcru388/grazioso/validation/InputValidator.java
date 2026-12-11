@@ -24,8 +24,8 @@ import java.util.regex.Pattern;
 import io.github.davidcru388.grazioso.model.RescueAnimal;
 
 public final class InputValidator {
-    // Allowlist validation defines exactly which ASCII characters are allowed.
-    // This rejects everything else instead of trying to sanitize it.
+    // Allowed-character validation defines exactly which ASCII characters are valid.
+    // It rejects everything else instead of trying to clean or change it.
     private static final Pattern TEXT_PATTERN = Pattern.compile("[A-Za-z '-]{1,40}");
 
     // Utility class: all behavior is exposed through static methods.
@@ -56,7 +56,7 @@ public final class InputValidator {
         try {
             value = Integer.parseInt(input.strip());
         } catch (NumberFormatException e) {
-            // Replaces Java's parsing errormessage with a concise message for the user.
+            // Replaces Java's parser details with a concise message for the user.
             throw new ValidationException(fieldName + " must be a whole number.");
         }
 
@@ -104,7 +104,7 @@ public final class InputValidator {
 
         LocalDate date;
         try {
-            // A fixed ISO format avoids ambiguous dates such as 03/04.
+            // A fixed ISO format avoids confusion between dates such as 03/04.
             date = LocalDate.parse(input.strip());
         } catch (DateTimeParseException e) {
             // Give callers a stable, readable message instead of the parser's details.
@@ -127,7 +127,7 @@ public final class InputValidator {
         }
 
         String text = input.strip();
-        // matches() rejects extra characters beyond the allowlist and requires
+        // matches() rejects characters outside the allowed-character rule and requires
         // at least one letter so spaces, hyphens, or apostrophes cannot stand alone.
         if (!TEXT_PATTERN.matcher(text).matches()
                 || text.codePoints().noneMatch(Character::isLetter)) {

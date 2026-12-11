@@ -84,6 +84,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void assignsUniquePositiveIdsOnIntake(Supplier<AnimalRepository> newRepository) {
+        // Positive, unique IDs prevent one stored animal from being mistaken for another.
         RescueAnimalService service = createService(newRepository);
         RescueAnimal first = service.intake(dog("Rex", TrainingStatus.PHASE_I));
         RescueAnimal second = service.intake(dog("Bella", TrainingStatus.PHASE_I));
@@ -96,6 +97,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void allowsMultipleAnimalsWithTheSameName(Supplier<AnimalRepository> newRepository) {
+        // Duplicate names are allowed because names are search labels, not animal IDs.
         RescueAnimalService service = createService(newRepository);
         service.intake(dog("Spot", TrainingStatus.PHASE_I));
         service.intake(dog("Spot", TrainingStatus.PHASE_I));
@@ -106,6 +108,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void onlyReservesInServiceAnimals(Supplier<AnimalRepository> newRepository) {
+        // Reserving is limited to completed animals because training animals are not yet eligible.
         RescueAnimalService service = createService(newRepository);
         RescueAnimal inTraining = service.intake(dog("Rex", TrainingStatus.PHASE_I));
 
@@ -120,6 +123,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void rejectsReservingUnknownId(Supplier<AnimalRepository> newRepository) {
+        // Rejecting unknown IDs prevents the service from reserving or returning a nonexistent animal.
         RescueAnimalService service = createService(newRepository);
 
         assertThrows(ValidationException.class, () -> service.reserve(999));
@@ -128,6 +132,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void rejectsReservingAnimalTwice(Supplier<AnimalRepository> newRepository) {
+        // A second reservation must be rejected to prevent an animal from being claimed twice.
         RescueAnimalService service = createService(newRepository);
         RescueAnimal animal = service.intake(dog("Spot", TrainingStatus.IN_SERVICE));
 
@@ -139,6 +144,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void listsOnlyAvailableInServiceAnimals(Supplier<AnimalRepository> newRepository) {
+        // The available report must exclude both training animals and already reserved animals.
         RescueAnimalService service = createService(newRepository);
         service.intake(dog("Training", TrainingStatus.PHASE_I));
         Dog reserved = dog("Reserved", TrainingStatus.IN_SERVICE);
@@ -154,6 +160,7 @@ class RescueAnimalServiceTest {
     @ParameterizedTest(name = "{0}")
     @MethodSource("repositories")
     void availableAnimalsAreSortedByNameThenId(Supplier<AnimalRepository> newRepository) {
+        // Case-insensitive names and ID tie-breaking produce a predictable report regardless of storage order.
         RescueAnimalService service = createService(newRepository);
         RescueAnimal firstSpot = service.intake(dog("spot", TrainingStatus.IN_SERVICE));
         RescueAnimal bella = service.intake(dog("Bella", TrainingStatus.IN_SERVICE));

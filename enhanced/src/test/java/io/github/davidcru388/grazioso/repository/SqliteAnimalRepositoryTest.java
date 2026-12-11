@@ -85,6 +85,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void savesAndMapsDogAndMonkey() {
+        // Saving and loading verifies that all dog and monkey fields survive a database write and read.
         SqliteAnimalRepository repository = newRepository("animals.db");
         Dog dog = (Dog) repository.save(dog("Rex", TrainingStatus.PHASE_I));
         Monkey monkey = (Monkey) repository.save(monkey());
@@ -104,6 +105,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void findsNamesWithoutCaseAndWhitespaceDifferencesAndKeepsIdOrder() {
+        // Name lookup must match the HashMap casing and whitespace rules while list-all remains in intake order.
         SqliteAnimalRepository repository = newRepository("lookups.db");
         RescueAnimal first = repository.save(dog("Rex", TrainingStatus.PHASE_I));
         RescueAnimal second = repository.save(dog("Spot", TrainingStatus.IN_SERVICE));
@@ -119,6 +121,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void marksOnlyAnUnreservedInServiceAnimal() {
+        // Reservation must reject training, already reserved, unknown, and repeated targets.
         SqliteAnimalRepository repository = newRepository("reservation.db");
         RescueAnimal inService = repository.save(dog("Spot", TrainingStatus.IN_SERVICE));
         RescueAnimal inTraining = repository.save(dog("Rex", TrainingStatus.PHASE_I));
@@ -147,6 +150,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void rejectsSavingTheSameAnimalTwiceWithoutAddingAnotherRow() {
+        // Re-saving an identified object must reject duplicates before SQLite creates another row.
         SqliteAnimalRepository repository = newRepository("duplicate.db");
         Dog rex = dog("Rex", TrainingStatus.PHASE_I);
         repository.save(rex);
@@ -207,7 +211,7 @@ class SqliteAnimalRepositoryTest {
 
     @Test
     void databaseRejectsAgeOutsideCheckConstraint() throws SQLException {
-        // This protects the database rule when a row bypasses Java constructors.
+        // This protects the database rule even when another program writes without Java validation.
         String jdbcUrl = databaseUrl("age-check.db");
         new SqliteAnimalRepository(jdbcUrl);
         String sql = """

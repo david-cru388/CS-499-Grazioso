@@ -45,8 +45,8 @@ import io.github.davidcru388.grazioso.model.RescueAnimal;
 import io.github.davidcru388.grazioso.model.TrainingStatus;
 
 public class SqliteAnimalRepository implements AnimalRepository {
-    // LEFT JOINs load one animal and its optional subtype in a single query:
-    // a dog has no monkey row and vice versa, but the animal row must remain.
+    // LEFT JOINs load one animal with its optional dog or monkey details in a
+    // single query, while the shared animal row is always included.
     private static final String BASE_SELECT = """
             SELECT a.id, a.animal_type, a.name, a.gender, a.age_years, a.weight_lb,
                    a.acquisition_date, a.acquisition_country, ts.status_name,
@@ -130,12 +130,12 @@ public class SqliteAnimalRepository implements AnimalRepository {
 
         try (Connection connection = connect()) {
             try {
-                // The animal and its subtype must succeed or fail together; otherwise
-                // a crash could leave an animal without its Dog or Monkey row.
+                // The animal and its dog or monkey details must succeed or fail together;
+                // otherwise one database row could remain without the other.
                 connection.setAutoCommit(false);
                 long newId;
                 // The database owns ID assignment so IDs remain unique across
-                // restarts, and the generated key links the subtype row to the animal.
+                // restarts, and the generated key links the dog or monkey row to the animal.
                 try (PreparedStatement statement = connection.prepareStatement(
                         insertAnimal, Statement.RETURN_GENERATED_KEYS)) {
                     // Parameters are bound with ? rather than concatenated into SQL,
@@ -147,8 +147,8 @@ public class SqliteAnimalRepository implements AnimalRepository {
                     statement.setDouble(5, animal.getWeightLb());
                     statement.setString(6, animal.getAcquisitionDate().toString());
                     statement.setString(7, animal.getAcquisitionCountry());
-                    // Look up the status by name, not enum ordinal, so reordering the
-                    // enum later cannot silently change the meaning of saved data.
+                    // Look up the status by name, not by its position in the enum list,
+                    // so reordering the enum cannot change the meaning of saved data.
                     statement.setString(8, animal.getTrainingStatus().name());
                     statement.setInt(9, animal.isReserved() ? 1 : 0);
                     statement.setString(10, animal.getInServiceCountry());
@@ -183,9 +183,9 @@ public class SqliteAnimalRepository implements AnimalRepository {
                         statement.executeUpdate();
                     }
                 } else {
-                    // A newly supported subtype must be added deliberately to persistence;
-                    // failing loudly prevents a future subtype from saving half a record.
-                    throw new SQLException("Unsupported rescue animal subtype.");
+                    // A newly supported animal type must be added to database saving
+                    // deliberately so it cannot save only half of a record.
+                    throw new SQLException("Unsupported rescue animal type.");
                 }
 
                 connection.commit();
@@ -193,7 +193,7 @@ public class SqliteAnimalRepository implements AnimalRepository {
                 animal.assignId(newId);
                 return animal;
             } catch (SQLException e) {
-                // Roll back so a failed subtype insert cannot leave an animal row alone.
+                // Roll back so dog or monkey details cannot leave an animal row alone.
                 connection.rollback();
                 throw e;
             }

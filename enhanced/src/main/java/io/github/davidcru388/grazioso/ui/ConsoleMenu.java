@@ -2,8 +2,8 @@
  * File:     ConsoleMenu.java
  * Project:  CS-499-Grazioso
  * Author:   David Cruz
- * Date:     2026-11-14
- * Version:  1.0
+ *   Date:     2026-12-11
+ *   Version:  1.1
  *
  * Purpose:
  *   Provides the console interface for managing rescue animals.
@@ -86,6 +86,7 @@ public class ConsoleMenu {
             }
         } catch (InputEndedException e) {
             // Closing input is a normal way to leave, so exit quietly.
+            out.println();
             out.println("Input ended. Exiting.");
         }
     }
@@ -174,8 +175,8 @@ public class ConsoleMenu {
     }
 
     private AnimalBasics promptBasics() {
-        // Common questions are asked once for both animal types, avoiding
-        // copy-pasted intake prompts while species-specific fields stay separate.
+        // Common questions are asked once for both animal types, avoiding duplicated
+        // intake prompts while species-specific fields stay separate.
         String name = prompt("Name", InputValidator::validateName);
         Gender gender = promptChoice(
                 "Gender", Gender.values(), Gender::getDisplayName);
@@ -218,8 +219,8 @@ public class ConsoleMenu {
     }
 
     private void listAnimals(Iterable<RescueAnimal> animals) {
-        // Both animal lists use this printer, replacing the original copy-pasted
-        // dog and monkey loops
+        // Both animal lists use this printer, replacing the original duplicated
+        // dog and monkey loops.
         for (RescueAnimal animal : animals) {
             out.println(
                     "ID: " + animal.getId()
